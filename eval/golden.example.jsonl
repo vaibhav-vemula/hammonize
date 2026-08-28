@@ -1,0 +1,7 @@
+{"question": "What is the total contract value?", "expected_doc": "msa.pdf", "keywords": ["$"]}
+{"question": "Who are the parties to the agreement?", "expected_doc": "msa.pdf", "keywords": ["between"]}
+{"question": "What is the liability cap?", "expected_doc": "msa.pdf", "keywords": ["liability", "cap"]}
+{"question": "When does the agreement terminate?", "expected_doc": "msa.pdf", "keywords": ["term"]}
+{"question": "What payment terms apply to invoices?", "expected_doc": "invoice_policy.docx", "keywords": ["days", "net"]}
+{"question": "What is the customer's account number?", "expected_doc": "customers.xlsx"}
+{"question": "What color is the CEO's car?", "keywords": ["couldn't find"]}
