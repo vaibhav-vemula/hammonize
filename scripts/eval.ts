@@ -17,6 +17,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { generateText, Output } from "ai";
+import { google } from "@ai-sdk/google";
 import { answerQuestion } from "../lib/chat/answer";
 import { NOT_FOUND_MESSAGE } from "../lib/chat/prompt";
 import { env } from "../lib/env";
@@ -65,7 +66,7 @@ async function judgeGroundedness(
 ): Promise<number> {
   if (answer.trim() === NOT_FOUND_MESSAGE) return 1;
   const { output } = await generateText({
-    model: env.ANSWER_MODEL,
+    model: google(env.ANSWER_MODEL),
     temperature: 0,
     output: Output.object({
       schema: z.object({

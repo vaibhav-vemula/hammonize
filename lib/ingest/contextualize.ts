@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { google } from "@ai-sdk/google";
 import { env } from "@/lib/env";
 import { countTokens } from "@/lib/ai/tokens";
 import { mapWithConcurrency } from "@/lib/util/concurrency";
@@ -41,25 +42,13 @@ export async function contextualizeChunks(
   return mapWithConcurrency(chunks, CONCURRENCY, async (chunk) => {
     try {
       const { text } = await generateText({
-        model: env.CONTEXT_MODEL,
+        model: google(env.CONTEXT_MODEL),
         temperature: 0,
         maxOutputTokens: 160,
-        messages: [
-          {
-            role: "system",
-            content: system,
-            providerOptions: {
-              anthropic: { cacheControl: { type: "ephemeral" } },
-            },
-          },
-          {
-            role: "user",
-            content:
-              (truncated
-                ? "(The document above may be truncated.)\n\n"
-                : "") + PROMPT(chunk.content),
-          },
-        ],
+        system,
+        prompt:
+          (truncated ? "(The document above may be truncated.)\n\n" : "") +
+          PROMPT(chunk.content),
       });
       return text.trim().replace(/\s+/g, " ").slice(0, 600);
     } catch {

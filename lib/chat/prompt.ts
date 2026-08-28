@@ -38,7 +38,10 @@ export function buildSystemPrompt(contextBlock: string): string {
 
 Rules:
 - Use ONLY the information in the excerpts. Do not rely on prior knowledge or guess.
-- Cite every claim with the bracketed number(s) of its source excerpt, e.g. [2] or [1][3].
+- CITATIONS: after a sentence, add the single best excerpt number in brackets, e.g. [2].
+  Add a second only if two different excerpts are each needed: [2][5]. Format is one
+  number per bracket. NEVER use [1,2,3], NEVER stack more than two like [1][2][3][4].
+  Do not repeat the same citation within one sentence.
 - If the excerpts do not contain the answer, reply exactly with: "${NOT_FOUND_MESSAGE}" and nothing else.
 - Be concise and factual. Reproduce figures, dates, and names exactly as written.
 - If excerpts disagree, state the discrepancy and cite each side.

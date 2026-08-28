@@ -6,6 +6,7 @@ import {
   streamText,
   toUIMessageStream,
 } from "ai";
+import { google } from "@ai-sdk/google";
 import { env } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 import { retrieve } from "@/lib/retrieval/search";
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
       }
 
       const result = streamText({
-        model: env.ANSWER_MODEL,
+        model: google(env.ANSWER_MODEL),
         temperature: 0,
         system: buildSystemPrompt(block),
         messages: await convertToModelMessages(messages),

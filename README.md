@@ -10,23 +10,23 @@ No login. One shared workspace. Built to be hosted.
 
 ## How it works
 
-```
-Upload (multi-file, any format)
-  └─ store raw file + content hash (dedupe, idempotent re-ingest)
-      └─ parse → normalized text (+ page model for PDFs)
-          └─ structure-aware + semantic chunking
-              └─ contextual retrieval: 1–2 sentence standalone context per chunk
-                  └─ embed (Gemini) → pgvector + Postgres full-text index
+```mermaid
+flowchart LR
+    subgraph Ingest
+        A[Upload files] --> B[Parse + chunk]
+        B --> C[Contextualize + embed<br/>Gemini]
+        C --> DB[(Supabase<br/>pgvector + full-text)]
+    end
 
-Ask a question
-  └─ hybrid retrieval: dense (embeddings) + lexical (FTS), fused with RRF in SQL
-      └─ optional cross-encoder rerank (Cohere)
-          └─ Claude answers from the retrieved excerpts only, with [n] citations
-              └─ empty/weak retrieval → "I couldn't find this in the uploaded documents."
+    subgraph Ask
+        Q[Question] --> R[Hybrid search<br/>vectors + keywords, RRF]
+        DB --> R
+        R --> G[Gemini answers<br/>from excerpts, with citations]
+    end
 ```
 
-Every query's retrieval trace (chunk ids, scores, confidence) is written to
-`query_logs` for debugging and evals.
+Raw files are stored in Supabase Storage; each document ingests independently
+and every query's retrieval trace is logged to `query_logs`.
 
 ### Stack
 
@@ -35,7 +35,7 @@ Every query's retrieval trace (chunk ids, scores, confidence) is written to
 | App | Next.js 16 (App Router), deploy on Vercel |
 | DB + vectors | Supabase Postgres + `pgvector` (HNSW) |
 | Raw file storage | Supabase Storage (private bucket) |
-| Models | Vercel AI Gateway — Claude (answers), Claude Haiku (chunk context), Gemini (embeddings) |
+| Models | Google Generative AI — Gemini 2.5 Flash (answers), Flash-Lite (chunk context), `gemini-embedding-001` (embeddings) |
 | Rerank (optional) | Cohere `rerank-v3.5` |
 
 ---
@@ -54,10 +54,10 @@ Every query's retrieval trace (chunk ids, scores, confidence) is written to
 > Uses the `service_role` key server-side only. All tables have RLS enabled with
 > no policies, so the Data API (anon/authenticated) cannot read or write them.
 
-### 2. AI Gateway
+### 2. Google AI Studio
 
-Create a key at **Vercel → AI Gateway → API Keys**. On a Vercel deployment you
-can rely on OIDC instead and leave `AI_GATEWAY_API_KEY` unset.
+Create a free API key at **<https://aistudio.google.com/apikey>**. One key covers
+answering, per-chunk contextualization, and embeddings.
 
 ### 3. Environment
 
@@ -65,7 +65,7 @@ can rely on OIDC instead and leave `AI_GATEWAY_API_KEY` unset.
 cp .env.example .env.local
 ```
 
-Fill in `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_GATEWAY_API_KEY`.
+Fill in `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`.
 Generate a random `INGEST_SECRET` and `CRON_SECRET`. The rest have sane defaults
 — see the comments in `.env.example`.
 

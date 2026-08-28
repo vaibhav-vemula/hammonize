@@ -1,4 +1,5 @@
 import { generateText } from "ai";
+import { google } from "@ai-sdk/google";
 import { env } from "@/lib/env";
 import { retrieve } from "@/lib/retrieval/search";
 import { buildContext, buildSystemPrompt, NOT_FOUND_MESSAGE } from "@/lib/chat/prompt";
@@ -34,7 +35,7 @@ export async function answerQuestion(question: string): Promise<Answer> {
 
   const { block, citations } = buildContext(chunks);
   const { text } = await generateText({
-    model: env.ANSWER_MODEL,
+    model: google(env.ANSWER_MODEL),
     temperature: 0,
     system: buildSystemPrompt(block),
     prompt: question,

@@ -1,21 +1,21 @@
-import { embed, embedMany, type JSONValue } from "ai";
+import { embed, embedMany } from "ai";
+import { google } from "@ai-sdk/google";
 import { env } from "@/lib/env";
 import { batch } from "@/lib/util/concurrency";
 
 type TaskType = "RETRIEVAL_QUERY" | "RETRIEVAL_DOCUMENT";
-type ProviderOptions = Record<string, Record<string, JSONValue>>;
 
-function providerOptions(task: TaskType): ProviderOptions | undefined {
-  const model = env.EMBEDDING_MODEL;
-  if (model.startsWith("google/")) {
-    return {
-      google: { outputDimensionality: env.EMBEDDING_DIMENSIONS, taskType: task },
-    };
-  }
-  if (model.startsWith("openai/")) {
-    return { openai: { dimensions: env.EMBEDDING_DIMENSIONS } };
-  }
-  return undefined;
+function embeddingModel() {
+  return google.textEmbeddingModel(env.EMBEDDING_MODEL);
+}
+
+function providerOptions(task: TaskType) {
+  return {
+    google: {
+      outputDimensionality: env.EMBEDDING_DIMENSIONS,
+      taskType: task,
+    },
+  };
 }
 
 /** L2-normalize so a plain dot product equals cosine similarity. */
@@ -34,7 +34,7 @@ export function dot(a: number[], b: number[]): number {
 
 export async function embedQuery(text: string): Promise<number[]> {
   const { embedding } = await embed({
-    model: env.EMBEDDING_MODEL,
+    model: embeddingModel(),
     value: text.slice(0, 8000),
     providerOptions: providerOptions("RETRIEVAL_QUERY"),
   });
@@ -50,7 +50,7 @@ export async function embedDocuments(texts: string[]): Promise<number[][]> {
   const out: number[][] = [];
   for (const group of batch(clean, 64)) {
     const { embeddings } = await embedMany({
-      model: env.EMBEDDING_MODEL,
+      model: embeddingModel(),
       values: group,
       maxParallelCalls: 2,
       providerOptions: providerOptions("RETRIEVAL_DOCUMENT"),

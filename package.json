@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@ai-sdk/cohere": "^4.0.33",
+    "@ai-sdk/google": "^4.0.57",
     "@ai-sdk/react": "^4.0.86",
     "@supabase/supabase-js": "^2.112.4",
     "ai": "^7.0.83",

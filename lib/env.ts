@@ -12,11 +12,12 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("documents"),
 
-  AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  // Google AI Studio API key — https://aistudio.google.com/apikey
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1),
 
-  ANSWER_MODEL: z.string().min(1).default("anthropic/claude-sonnet-5"),
-  CONTEXT_MODEL: z.string().min(1).default("anthropic/claude-haiku-4.5"),
-  EMBEDDING_MODEL: z.string().min(1).default("google/gemini-embedding-001"),
+  ANSWER_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  CONTEXT_MODEL: z.string().min(1).default("gemini-2.5-flash-lite"),
+  EMBEDDING_MODEL: z.string().min(1).default("gemini-embedding-001"),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
 
   CONTEXT_RETRIEVAL: z
@@ -51,7 +52,12 @@ export type Env = z.infer<typeof schema>;
 let cached: Env | null = null;
 
 function parse(): Env {
-  const result = schema.safeParse(process.env);
+  // Treat present-but-empty vars (common in .env files and Vercel's UI) as unset,
+  // so `.optional()` / `.default()` apply instead of failing `.min(1)` / `.url()`.
+  const cleaned = Object.fromEntries(
+    Object.entries(process.env).filter(([, v]) => v !== undefined && v !== ""),
+  );
+  const result = schema.safeParse(cleaned);
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)

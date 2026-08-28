@@ -5,20 +5,28 @@ import { DefaultChatTransport } from "ai";
 import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChatUIMessage, Citation } from "@/lib/types";
 
+// Matches a citation group in any form the model produces:
+// [2]  ·  [1][3]  ·  [1, 2, 3]  ·  [1] [2]
+const CITATION_GROUP = /(\[[\d\s,]+\](?:\s*\[[\d\s,]+\])*)/g;
+
 function renderWithCitations(text: string): ReactNode[] {
-  const parts = text.split(/(\[\d+(?:\]\[\d+)*\])/g);
-  return parts.map((part, i) =>
-    /^\[\d+(?:\]\[\d+)*\]$/.test(part) ? (
-      <sup
-        key={i}
-        className="mx-0.5 rounded bg-surface-2 px-1 text-[10px] font-medium text-accent"
-      >
-        {part.replace(/\]\[/g, ",").replace(/[[\]]/g, "")}
-      </sup>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
+  return text.split(CITATION_GROUP).map((part, i) => {
+    if (!/^\[[\d\s,\]\[]+\]$/.test(part)) return <Fragment key={i}>{part}</Fragment>;
+    // Dedupe and cap — the model sometimes stacks 4+ near-identical citations.
+    const nums = [...new Set(part.match(/\d+/g) ?? [])].slice(0, 3);
+    return (
+      <span key={i} className="ml-0.5 inline-flex gap-0.5 align-baseline">
+        {nums.map((n, j) => (
+          <span
+            key={j}
+            className="rounded bg-surface-2 px-1 text-[11px] font-medium text-accent"
+          >
+            [{n}]
+          </span>
+        ))}
+      </span>
+    );
+  });
 }
 
 function SourceList({ citations }: { citations: Citation[] }) {
