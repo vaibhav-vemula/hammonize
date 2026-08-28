@@ -92,9 +92,12 @@ processed in its own request with its own time budget.
    Set `APP_URL` to the deployment URL (e.g. `https://harmonize.vercel.app`).
 3. Deploy.
 
-`vercel.json` registers a cron that hits `/api/documents/reap` every 10 minutes
-to requeue any document stuck in `processing` or a `pending` whose trigger was
-lost. It authenticates with `CRON_SECRET`, which Vercel injects automatically.
+`vercel.json` registers a cron that hits `/api/documents/reap` to requeue any
+document stuck in `processing`, or a `pending` whose trigger was lost. It
+authenticates with `CRON_SECRET`, which Vercel injects automatically. The
+schedule is daily (`0 3 * * *`) to stay within the Hobby plan limit; on Pro,
+tighten it (e.g. `*/10 * * * *`). You can also trigger it by hand:
+`curl -H "x-ingest-secret: $INGEST_SECRET" https://<app>/api/documents/reap`.
 
 Function `maxDuration` is 300s for ingestion routes and 60s for chat.
 

@@ -3,7 +3,7 @@
   "crons": [
     {
       "path": "/api/documents/reap",
-      "schedule": "*/10 * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
